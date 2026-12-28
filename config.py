@@ -1,13 +1,11 @@
-import boto3
-import sagemaker
+"""AWS configuration is explicit so imports never provision resources."""
+import os
 
-session = sagemaker.Session()
-role = sagemaker.get_execution_role()
+NAME = "ScaniaAPS"
+PREFIX = "vehicle-failure"
+INSTANCE = "ml.m5.large"
 
-region = session.boto_region_name
-bucket = session.default_bucket()
-prefix = "vehicle-failure"
 
-print("Region:", region)
-print("Bucket:", bucket)
-print("Execution role:", role)
+def settings():
+    return tuple(os.environ[key] for key in
+                 ("AWS_DEFAULT_REGION", "ROLE_ARN", "BUCKET", "IMAGE_URI"))
