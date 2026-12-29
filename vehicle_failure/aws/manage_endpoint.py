@@ -5,7 +5,7 @@ import re
 
 import boto3
 
-from config import INSTANCE, NAME
+from vehicle_failure.aws.config import INFERENCE_INSTANCE, NAME
 
 
 def deploy(client, package, name, role):
@@ -16,7 +16,7 @@ def deploy(client, package, name, role):
                         PrimaryContainer={"ModelPackageName": package})
     client.create_endpoint_config(EndpointConfigName=name, ProductionVariants=[
         dict(VariantName="AllTraffic", ModelName=name, InitialInstanceCount=1,
-             InstanceType=INSTANCE, InitialVariantWeight=1.0)])
+             InstanceType=INFERENCE_INSTANCE, InitialVariantWeight=1.0)])
     client.create_endpoint(EndpointName=name, EndpointConfigName=name)
     client.get_waiter("endpoint_in_service").wait(EndpointName=name)
     print(f"export ENDPOINT_NAME={name}")

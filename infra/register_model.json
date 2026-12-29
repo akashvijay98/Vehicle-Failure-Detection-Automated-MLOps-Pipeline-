@@ -1,0 +1,24 @@
+{
+    "Version": "2020-12-01",
+    "Metadata": {},
+    "Parameters": [],
+    "Steps": [
+        {
+            "Name": "RegisterModel_948563",
+            "Type": "RegisterModel",
+            "DisplayName": "Register model",
+            "Arguments": {
+                "ModelPackageGroupName": "ScaniaAPS",
+                "InferenceSpecification": {
+                    "Containers": [
+                        {
+                            "Image": "849110175974.dkr.ecr.us-east-2.amazonaws.com/scania-aps:20261228220516",
+                            "ModelDataUrl": "s3://sagemaker-vehicle-failure-akash-2026/vehicle-failure/models/pipelines-fwv522jgdwxe-Training-2788B1-fUeoQevimd/output/model.tar.gz"
+                        }
+                    ]
+                },
+                "ModelPackageDescription": "XGBoost model for Scania APS failure classification"
+            }
+        }
+    ]
+}

@@ -1,4 +1,4 @@
-"""Run api:app as the gateway and api:container inside SageMaker."""
+"""Run vehicle_failure.serving.api:app as the gateway and vehicle_failure.serving.api:container inside SageMaker."""
 from contextlib import asynccontextmanager
 from functools import lru_cache
 import json
@@ -12,9 +12,9 @@ import numpy as np
 import pandas as pd
 from pydantic import BaseModel, ConfigDict, Field, FiniteFloat, field_validator
 
-from ml import read_model
+from vehicle_failure.model_files import read_model
 
-COLUMNS = json.loads(Path(__file__).with_name("features.json").read_text())
+COLUMNS = json.loads(Path(__file__).with_name("feature_names.json").read_text())
 
 
 class Record(BaseModel):

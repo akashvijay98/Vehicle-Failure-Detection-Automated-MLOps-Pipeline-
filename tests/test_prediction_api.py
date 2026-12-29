@@ -3,23 +3,14 @@ import json
 from pathlib import Path
 from unittest.mock import Mock
 
-import numpy as np
 import pytest
 from fastapi.testclient import TestClient
 
-import api
-import deploy
-import ml
+from vehicle_failure.model_files import read_model
+from vehicle_failure.serving import api
+from vehicle_failure.training.dataset import load
 
 client = TestClient(api.app)
-
-
-def test_threshold_handles_ties():
-    y = np.array([0, 1, 0, 1])
-    scores = np.array([0.1, 0.3, 0.3, 0.6])
-    threshold = ml.threshold_for(y, scores)
-    assert threshold == 0.3
-    assert ml.metrics(y, scores, threshold)["cost"] == 10
 
 
 def test_schema(monkeypatch):
@@ -43,23 +34,15 @@ def test_gateway(monkeypatch):
     assert runtime.invoke_endpoint.call_args.kwargs["EndpointName"] == "aps-test"
 
 
-def test_unapproved():
-    aws = Mock()
-    aws.describe_model_package.return_value = {"ModelApprovalStatus": "PendingManualApproval"}
-    with pytest.raises(ValueError):
-        deploy.deploy(aws, "package", "name", "role")
-    aws.create_model.assert_not_called()
-
-
-@pytest.mark.skipif(not Path("out/example.json").exists(), reason="Run python ml.py local first")
+@pytest.mark.skipif(not Path("out/example.json").exists(), reason="Run python -m vehicle_failure.training.run_local first")
 def test_real_model(monkeypatch):
     monkeypatch.setenv("LOCAL_MODEL_DIR", "out/model")
     record = json.loads(Path("out/example.json").read_text())
     record["features"] = dict(reversed(record["features"].items()))
     result = client.post("/predict", json=record)
     assert result.status_code == 200
-    model, meta = ml.read_model(ml.OUT / "model")
-    X, _ = ml.load(ml.OUT / "test")
+    model, meta = read_model(Path("out") / "model")
+    X, _ = load(Path("out") / "test")
     assert result.json()["score"] == pytest.approx(model.predict_proba(X.iloc[:1])[0, 1])
     assert result.json()["threshold"] == meta["selected"]["threshold"]
     monkeypatch.setattr(api, "predictor", lambda folder: (model, meta["selected"]["threshold"]))

@@ -1,0 +1,70 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Description: Additional permissions and SQS queue for the Scania SageMaker callback pipeline
+Parameters:
+  Operator:
+    Type: String
+    Default: Bedrock_Access
+  ExecutionRoleName:
+    Type: String
+    Default: VehicleFailureSageMakerRole
+  Bucket:
+    Type: String
+    Default: sagemaker-vehicle-failure-akash-2026
+Resources:
+  Queue:
+    Type: AWS::SQS::Queue
+    Properties:
+      QueueName: scania-aps-callbacks
+      SqsManagedSseEnabled: true
+  PipelineSender:
+    Type: AWS::SQS::QueuePolicy
+    Properties:
+      Queues: [!Ref Queue]
+      PolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Effect: Allow
+            Principal:
+              AWS: !Sub "arn:${AWS::Partition}:iam::${AWS::AccountId}:role/${ExecutionRoleName}"
+            Action: sqs:SendMessage
+            Resource: !GetAtt Queue.Arn
+  CallbackOperator:
+    Type: AWS::IAM::Policy
+    Properties:
+      PolicyName: ScaniaAPSCallbackOperator
+      Users: [!Ref Operator]
+      PolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Effect: Allow
+            Action:
+              - sqs:GetQueueUrl
+              - sqs:ReceiveMessage
+              - sqs:ChangeMessageVisibility
+              - sqs:DeleteMessage
+            Resource: !GetAtt Queue.Arn
+          - Effect: Allow
+            Action: s3:PutObject
+            Resource:
+              - !Sub "arn:${AWS::Partition}:s3:::${Bucket}/vehicle-failure/callbacks/*/model.tar.gz"
+              - !Sub "arn:${AWS::Partition}:s3:::${Bucket}/vehicle-failure/callbacks/*/report/evaluation.json"
+              - !Sub "arn:${AWS::Partition}:s3:::${Bucket}/vehicle-failure/callbacks/*/report/example.json"
+          - Effect: Allow
+            Action:
+              - sagemaker:CreatePipeline
+              - sagemaker:UpdatePipeline
+              - sagemaker:DescribePipeline
+              - sagemaker:StartPipelineExecution
+              - sagemaker:ListPipelineExecutions
+              - sagemaker:ListTags
+              - sagemaker:AddTags
+            Resource: !Sub "arn:${AWS::Partition}:sagemaker:${AWS::Region}:${AWS::AccountId}:pipeline/scania-aps-callbacks"
+          - Effect: Allow
+            Action:
+              - sagemaker:DescribePipelineExecution
+              - sagemaker:DescribePipelineDefinitionForExecution
+              - sagemaker:ListPipelineExecutionSteps
+              - sagemaker:StopPipelineExecution
+              - sagemaker:SendPipelineExecutionStepSuccess
+              - sagemaker:SendPipelineExecutionStepFailure
+            Resource: !Sub "arn:${AWS::Partition}:sagemaker:${AWS::Region}:${AWS::AccountId}:pipeline/scania-aps-callbacks/execution/*"

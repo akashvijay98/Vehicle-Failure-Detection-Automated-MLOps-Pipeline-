@@ -3,7 +3,9 @@ import os
 
 NAME = "ScaniaAPS"
 PREFIX = "vehicle-failure"
-INSTANCE = "ml.m5.large"
+PROCESSING_INSTANCE = "ml.m5.large"
+TRAINING_INSTANCE = "ml.m5.xlarge"
+INFERENCE_INSTANCE = "ml.m5.xlarge"
 
 
 def settings():

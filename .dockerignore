@@ -1,5 +1,8 @@
 *
-!ml.py
-!api.py
-!features.json
-!runtime.txt
+!requirements/runtime.txt
+!vehicle_failure/__init__.py
+!vehicle_failure/model_files.py
+!vehicle_failure/training/*.py
+!vehicle_failure/serving/*.py
+!vehicle_failure/serving/feature_names.json
+!scripts/sagemaker_entrypoint.py
